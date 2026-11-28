@@ -68,7 +68,15 @@ export const startInvestmentScheduler = () => {
         if (isMatured) {
           investmentUpdate.status = "completed";
           investmentUpdate.maturityStatus = "matured";
+          investmentUpdate.capitalReturned = true;
+          investmentUpdate.capitalReturnedAt = now.toISOString();
           investmentUpdate.updatedAt = now.toISOString();
+
+          // Return initial invested capital to available profit and deduct totalInvestment
+          const initialCapital = Number(amount) || 0;
+          userPatch.totalProfit = (userPatch.totalProfit || 0) + initialCapital;
+          userPatch.availableProfit = (userPatch.availableProfit || 0) + initialCapital;
+          userPatch.totalInvestment = -initialCapital;
         }
 
         transaction.patch(_id, (patch) => patch.set(investmentUpdate));
@@ -101,7 +109,8 @@ export const startInvestmentScheduler = () => {
             .setIfMissing({ 
               totalProfit: 0, 
               availableProfit: 0, 
-              reservedProfit: 0 
+              reservedProfit: 0,
+              totalInvestment: 0
             })
             .inc(userPatch)
         );
